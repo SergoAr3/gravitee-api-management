@@ -235,7 +235,7 @@ export class ApiGeneralComponent implements OnInit {
         }
         this.apiHomepage = this.route.snapshot.data.apiHomepage;
         this.permissions = this.route.snapshot.data.permissions;
-        this.apiInformations = this.route.snapshot.data.apiInformations
+        this.apiInformations = this.route.snapshot.data.apiInformations.filter(info => info.name !== 'api.owner')
         this.description = this.currentApi.description;
         this.computeBackButton();
         return this.currentApi;
