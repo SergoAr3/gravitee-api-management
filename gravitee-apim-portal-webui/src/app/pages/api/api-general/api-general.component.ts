@@ -70,6 +70,10 @@ export class ApiGeneralComponent implements OnInit {
   private apiId: any;
   private ratingPageSize: any;
   private ratingsMetadata: any;
+  private apiPaths = {
+    portal: 'http://localhost:8083/portal/environments/DEFAULT/apis/',
+    management: 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT/apis/'
+  };
 
   canRate: boolean;
   currentApi: Api;
@@ -79,6 +83,7 @@ export class ApiGeneralComponent implements OnInit {
   description: string;
   apiHomepage: Page;
   connectedApps: Promise<any[]>;
+  appInfo: Promise<any[]>;
   permissions: PermissionsResponse = {};
   ratingListPermissions: { update; delete; addAnswer; deleteAnswer };
   ratingForm: RatingFormType;
@@ -115,6 +120,7 @@ export class ApiGeneralComponent implements OnInit {
 
   ngOnInit() {
     const apiId = this.route.snapshot.params.apiId;
+    const path = this.apiPaths.management
     this.pageBaseUrl = `/catalog/api/${apiId}/doc`;
     if (this.apiHomepage == null) {
       this.apiHomepageLoaded = true;
@@ -170,16 +176,66 @@ export class ApiGeneralComponent implements OnInit {
           this.connectedApps = this.apiService
             .getSubscriberApplicationsByApiId({
               apiId,
+              path,
               statuses: [StatusEnum.ACCEPTED],
             })
             .toPromise()
-            .then(response => response.data.map(app => ({ item: app, type: ItemResourceTypeEnum.APPLICATION })))
+            .then(response => {
+              const metadata = response.metadata || {};
+
+              const appGroups = new Map<string, any[]>();
+              response.data?.forEach(app => {
+                const appId = apiId; 
+                if (!appGroups.has(appId)) {
+                  appGroups.set(appId, []);
+                }
+                appGroups.get(appId)!.push(app);
+              });
+              
+              const path = this.apiPaths.portal
+
+              this.appInfo = this.apiService
+              .getSubscriberApplicationsByApiId({
+                apiId,
+                path,
+                statuses: [StatusEnum.ACCEPTED],
+              })
+              .toPromise()
+              .then(response => {
+              const apps = response.data.map(app => ({
+                item: app,
+                type: ItemResourceTypeEnum.APPLICATION
+              }));
+              this.description = apps.length > 0 ? apps[0].item.description : null;
+              return apps;
+            })
+            .catch(() => {
+              this.description = null;
+              return [];
+            });
+
+              const connectedApps: any[] = [];
+              appGroups.forEach((subscriptions, appId) => {
+                const firstApp = subscriptions[0];
+
+                const uniqueSecurityTypes = [...new Set(subscriptions.map(sub => metadata[sub.plan]?.securityType || 'Unknown'))];
+
+                connectedApps.push({
+                  item: {
+                    id: firstApp.application, 
+                    name: firstApp.applicationName, 
+                    description: `${this.description} | Security: ${uniqueSecurityTypes.join(', ')}`,
+                  },
+                  type: ItemResourceTypeEnum.APPLICATION
+                });
+              });
+              return connectedApps;
+            })
             .catch(() => []);
         }
-
         this.apiHomepage = this.route.snapshot.data.apiHomepage;
         this.permissions = this.route.snapshot.data.permissions;
-        this.apiInformations = this.route.snapshot.data.apiInformations;
+        this.apiInformations = this.route.snapshot.data.apiInformations
         this.description = this.currentApi.description;
         this.computeBackButton();
         return this.currentApi;
