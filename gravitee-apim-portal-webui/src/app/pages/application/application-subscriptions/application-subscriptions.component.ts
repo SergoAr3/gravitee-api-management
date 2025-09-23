@@ -352,6 +352,9 @@ export class ApplicationSubscriptionsComponent implements OnInit {
     this.router.navigate([], { queryParams: { subscription: subscription ? subscription.id : null }, fragment: 's' });
     if (subscription) {
       this.selectedSubscription = subscription;
+      if (!this.selectedSubscription.keys || !this.selectedSubscription.keys[0]) {
+        this.loadSubscriptionKeys(subscription.id);
+      }
     } else {
       delete this.selectedSubscription;
     }
