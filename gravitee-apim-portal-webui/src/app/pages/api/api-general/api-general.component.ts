@@ -46,6 +46,7 @@ import { CurrentUserService } from '../../../services/current-user.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ScrollService } from '../../../services/scroll.service';
 import { SearchQueryParam } from '../../../utils/search-query-param.enum';
+import { environment } from '../../../../../src/environments/environment';
 
 type RatingFormType = FormGroup<{
   title: FormControl<string>;
@@ -71,8 +72,10 @@ export class ApiGeneralComponent implements OnInit {
   private ratingPageSize: any;
   private ratingsMetadata: any;
   private apiPaths = {
-    portal: 'http://localhost:8083/portal/environments/DEFAULT/apis/',
-    management: 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT/apis/'
+    portal: environment.portalPath,
+    management: environment.managmentPath,
+    // portal: 'http://localhost:8083/portal/environments/DEFAULT/apis/',
+    // management: 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT/apis/'
   };
 
   canRate: boolean;

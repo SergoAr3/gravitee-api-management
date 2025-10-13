@@ -19,6 +19,8 @@
 
 export const environment = {
   locales: ['en', 'fr', 'cs'],
+  portalPath: 'http://localhost:8083/portal/environments/DEFAULT',
+  managmentPath: 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT',
   production: false,
 };
 

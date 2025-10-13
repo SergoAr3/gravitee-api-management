@@ -31,6 +31,7 @@ import { Rating } from '../model/models';
 import { RatingAnswerInput } from '../model/models';
 import { RatingInput } from '../model/models';
 import { RatingsResponse } from '../model/models';
+import { environment } from '../../../../../src/environments/environment';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
 import { Configuration }                                     from '../configuration';
@@ -217,8 +218,10 @@ export interface UpdateApiRatingRequestParams {
 })
 export class ApiService {
 
-    protected basePath = 'http://localhost:8083/portal/environments/DEFAULT';
-    protected managmentPath = 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT'
+    protected basePath = environment.portalPath; 
+    protected managmentPath = environment.managmentPath
+    // protected basePath = 'http://localhost:8083/portal/environments/DEFAULT';
+    // protected managmentPath = 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT'
     public defaultHeaders = new HttpHeaders();
     public configuration = new Configuration();
     public encoder: HttpParameterCodec;
@@ -1450,7 +1453,7 @@ export class ApiService {
         }
 
         return this.httpClient.get<ApplicationsResponse>(
-            `${path}${encodeURIComponent(apiId)}/${endpoint}`,
+            `${path}/apis/${encodeURIComponent(apiId)}/${endpoint}`,
             {
                 params: queryParameters,
                 responseType: <any>responseType,
