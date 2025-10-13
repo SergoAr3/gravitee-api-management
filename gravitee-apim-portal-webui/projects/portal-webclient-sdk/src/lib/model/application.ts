@@ -24,9 +24,11 @@ export interface Application {
      * Name of the application.
      */
     name?: string;
+    applicationName?: string;
     /**
      * Description of the application.
      */
+    application?: string;
     description?: string;
     /**
      * Domain used by the application.
@@ -36,6 +38,7 @@ export interface Application {
      * Type of the application (Web, Mobile, ...).
      */
     applicationType?: string;
+    plan?: string;
     /**
      * True if the application has client id.
      */

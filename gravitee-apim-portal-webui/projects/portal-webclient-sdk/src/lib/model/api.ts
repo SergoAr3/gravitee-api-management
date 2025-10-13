@@ -13,6 +13,8 @@ import { User } from './user';
 import { Page } from './page';
 import { ApiLinks } from './apiLinks';
 import { Plan } from './plan';
+import { ProxyConfig } from './proxy';
+import { Entrypoints } from './entrypoints';
 
 
 /**
@@ -50,12 +52,13 @@ export interface Api {
     /**
      * List of all the avaible endpoints to call the API.
      */
-    entrypoints?: Array<string>;
+    entrypoints?: Array<Entrypoints>;
     /**
      * List of labels linked to this API.
      */
     labels?: Array<string>;
     owner: User;
+    proxy?: ProxyConfig; 
     /**
      * create date and time.
      */

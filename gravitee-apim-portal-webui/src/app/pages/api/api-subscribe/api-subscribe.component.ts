@@ -133,7 +133,7 @@ export class ApiSubscribeComponent implements OnInit {
 
     this.apiId = this.route.snapshot.params.apiId;
     this.api = this.route.snapshot.data.api;
-    this.apiSample = formatCurlCommandLine(this.api.entrypoints[0]);
+    this.apiSample = formatCurlCommandLine(this.api.entrypoints[0].target);
     this.apiName = this.api.name;
 
     if (this.canConfigureSharedApiKey()) {
@@ -460,12 +460,12 @@ export class ApiSubscribeComponent implements OnInit {
           const currentPlan = this.getCurrentPlan();
           if (currentPlan.security.toUpperCase() === Plan.SecurityEnum.APIKEY) {
             const apikeyHeader = this.configurationService.get('portal.apikeyHeader');
-            this.apiSample = formatCurlCommandLine(this.api.entrypoints[0], { name: apikeyHeader, value: subscription.keys[0].key });
+            this.apiSample = formatCurlCommandLine(this.api.entrypoints[0].target, { name: apikeyHeader, value: subscription.keys[0].key });
           } else if (
             currentPlan.security.toUpperCase() === Plan.SecurityEnum.OAUTH2 ||
             currentPlan.security.toUpperCase() === Plan.SecurityEnum.JWT
           ) {
-            this.apiSample = formatCurlCommandLine(this.api.entrypoints[0], { name: 'Authorization', value: 'Bearer xxxx-xxxx-xxxx-xxxx' });
+            this.apiSample = formatCurlCommandLine(this.api.entrypoints[0].target, { name: 'Authorization', value: 'Bearer xxxx-xxxx-xxxx-xxxx' });
           } else {
             this.apiSample = null;
           }

@@ -31,6 +31,7 @@ import { Rating } from '../model/models';
 import { RatingAnswerInput } from '../model/models';
 import { RatingInput } from '../model/models';
 import { RatingsResponse } from '../model/models';
+import { environment } from '../../../../../src/environments/environment';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
 import { Configuration }                                     from '../configuration';
@@ -179,6 +180,7 @@ export interface GetPictureByApiIdRequestParams {
 export interface GetSubscriberApplicationsByApiIdRequestParams {
     /** Id of an API. */
     apiId: string;
+    path: string;
     /** The page number for pagination. */
     page?: number;
     /** The number of items per page for pagination. If the size is 0, the response contains only metadata and returns the values as for a non-paged resource. If the size is -1, the response contains all datas.  */
@@ -216,7 +218,10 @@ export interface UpdateApiRatingRequestParams {
 })
 export class ApiService {
 
-    protected basePath = 'http://localhost:8083/portal/environments/DEFAULT';
+    protected basePath = environment.portalPath; 
+    protected managmentPath = environment.managmentPath
+    // protected basePath = 'http://localhost:8083/portal/environments/DEFAULT';
+    // protected managmentPath = 'http://localhost:8083/management/organizations/DEFAULT/environments/DEFAULT'
     public defaultHeaders = new HttpHeaders();
     public configuration = new Configuration();
     public encoder: HttpParameterCodec;
@@ -558,6 +563,7 @@ export class ApiService {
             throw new Error('Required parameter apiId was null or undefined when calling getApiByApiId.');
         }
         const include = requestParameters.include;
+        const path = this.managmentPath
 
         let queryParameters = new HttpParams({encoder: this.encoder});
         if (include) {
@@ -598,7 +604,7 @@ export class ApiService {
             responseType = 'text';
         }
 
-        return this.httpClient.get<Api>(`${this.configuration.basePath}/apis/${encodeURIComponent(String(apiId))}`,
+        return this.httpClient.get<Api>(`${path}/apis/${encodeURIComponent(String(apiId))}`,
             {
                 params: queryParameters,
                 responseType: <any>responseType,
@@ -1354,7 +1360,7 @@ export class ApiService {
         if (httpHeaderAcceptSelected !== undefined) {
             headers = headers.set('Accept', httpHeaderAcceptSelected);
         }
-
+        
 
         return this.httpClient.get(`${this.configuration.basePath}/apis/${encodeURIComponent(String(apiId))}/picture`,
             {
@@ -1379,6 +1385,19 @@ export class ApiService {
     public getSubscriberApplicationsByApiId(requestParameters: GetSubscriberApplicationsByApiIdRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json'}): Observable<HttpEvent<ApplicationsResponse>>;
     public getSubscriberApplicationsByApiId(requestParameters: GetSubscriberApplicationsByApiIdRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json'}): Observable<any> {
         const apiId = requestParameters.apiId;
+        const path = requestParameters.path; 
+        
+        let endpoint: string;
+
+        if (path.includes('/portal')) {
+        endpoint = 'subscribers';
+        } else if (path.includes('/management')) {
+        endpoint = 'subscriptions';
+        } else {
+        throw new Error(`Unknown basePath: ${path}`);
+        }
+
+
         if (apiId === null || apiId === undefined) {
             throw new Error('Required parameter apiId was null or undefined when calling getSubscriberApplicationsByApiId.');
         }
@@ -1433,7 +1452,8 @@ export class ApiService {
             responseType = 'text';
         }
 
-        return this.httpClient.get<ApplicationsResponse>(`${this.configuration.basePath}/apis/${encodeURIComponent(String(apiId))}/subscribers`,
+        return this.httpClient.get<ApplicationsResponse>(
+            `${path}/apis/${encodeURIComponent(apiId)}/${endpoint}`,
             {
                 params: queryParameters,
                 responseType: <any>responseType,
